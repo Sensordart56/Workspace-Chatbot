@@ -7,5 +7,9 @@ export function buildRetrievalQuery(question, previousQuestion) {
     ? question + '\nPrevious question: ' + previousQuestion.slice(0, 1000) : question;
 }
 export function removeInvalidCitations(answer, count) {
-  return answer.replace(/\[(\d+)\]/g, (marker, n) => Number(n) >= 1 && Number(n) <= count ? marker : '');
+  return answer.replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (_, numbers) => {
+    const valid = [...new Set(numbers.split(',').map(n => Number(n.trim())))]
+      .filter(n => Number.isSafeInteger(n) && n >= 1 && n <= count);
+    return valid.map(n => '[' + n + ']').join(' ');
+  });
 }

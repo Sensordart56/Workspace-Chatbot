@@ -10,3 +10,7 @@ test('short follow-ups retain the previous question for retrieval', () => {
 test('only citations to retrieved chunks remain', () => {
   assert.equal(removeInvalidCitations('Claim [1] and [3], [0].', 2), 'Claim [1] and , .');
 });
+
+test('grouped citations are expanded and checked against retrieved sources', () => {
+  assert.equal(removeInvalidCitations('Evidence [1, 2, 2, 8] and [0, 3].', 3), 'Evidence [1] [2] and [3].');
+});
