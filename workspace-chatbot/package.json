@@ -15,6 +15,7 @@
     "test:e2e:live": "node tests/browser/live-demo.mjs",
     "test:e2e:sample": "node tests/browser/production-smoke.mjs",
     "test:integration": "node --test tests/integration/http.test.mjs",
+    "test:auth:live": "node --env-file-if-exists=.env.local scripts/auth-smoke.mjs",
     "scan:secrets": "node scripts/scan-secrets.mjs"
   },
   "dependencies": {

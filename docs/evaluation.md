@@ -45,3 +45,9 @@ To run the full browser demo flow, set `CONTEXTDESK_URL` and `E2E_LIVE_DEMO=exis
 The [production verification report](../workspace-chatbot/reports/production-verification.json) records three of the 48 dataset questions and two additional action checks on the production domain. The two answerable questions retrieved the expected source in the top five, and the missing-information question abstained. Five citation references matched retrieved sources. Both action selections succeeded, with the summary simulated. Median browser-observed latency was 4,577 ms and p95 was 7,210 ms across five requests. The remaining 45 dataset cases were not run live. The sample is too small for a general quality estimate.
 
 To repeat the production sample with one guest session, use `npm run test:e2e:sample` with the same environment variables. It writes `reports/production-smoke.json` for local review.
+
+## Signed-in production smoke
+
+Two disposable, pre-confirmed test accounts were created for the 1 January 2027 HTTP smoke test. Password sign-in, the protected page, default provisioning, workspace creation and rename, cross-account denial, text upload and embedding, duplicate detection, deletion and session persistence passed. Both accounts were removed. A database count confirmed zero test accounts and zero demo sessions remained. See the [auth report](../workspace-chatbot/reports/auth-verification.json).
+
+The opt-in `npm run test:auth:live` command creates and deletes two disposable accounts and performs a live embedding request. Run it only after confirming the target project, application origin and available quota. It requires `CONTEXTDESK_URL`, `AUTH_SMOKE_EXPECTED_SUPABASE_HOST` and `AUTH_SMOKE_CONFIRM=existing-quota-disposable-accounts-approved`. The Supabase URL and keys come from the server environment or the local ignored `.env.local`. The command refuses to run in CI. It sends no email.

@@ -9,7 +9,8 @@
 | Disposable fictional demos and usage limits | Implemented and tested |
 | Responsive interface, screenshots and walkthrough | Verified in browser |
 | CI, offline evaluation and deployment | Configured and verified |
-| Signed-in account and email delivery walkthrough | Requires a dedicated authorised test account |
+| Signed-in account API workflows | Verified with disposable accounts |
+| Email confirmation and recovery delivery | Requires an authorised mailbox |
 | GitHub publication | Pending write access or a successful normal Git push |
 
 ## Folder structure

@@ -17,3 +17,7 @@ Password recovery uses the same callback with a fixed reset destination. Invalid
 Set the Supabase Site URL to the deployed origin. Allow the exact callback URLs for the deployed origin and local development. Configure email delivery and templates for confirmation and recovery. Preview origins need explicit allowlist entries if they are used for authentication tests.
 
 Review the [deployment guide](deployment.md) and test with a dedicated account. Email delivery and provider configuration must be verified in the target project.
+
+## Verified session flow
+
+A production HTTP smoke test used two newly created, pre-confirmed test accounts. Password sign-in, protected access, workspace management, upload, duplicate detection, cross-account denial and cleanup passed. Confirmation and recovery email delivery still require an authorised mailbox. The [evaluation guide](evaluation.md#signed-in-production-smoke) describes the check.
