@@ -1,0 +1,23 @@
+{
+  "date": "2027-01-01",
+  "environment": "https://workspace-chatbot.vercel.app",
+  "method": "Server-side smoke using two newly created confirmed test users and Supabase SSR session cookies. No email was sent.",
+  "checks": [
+    "password sign-in and protected page",
+    "default workspace provisioning",
+    "workspace creation and rename",
+    "cross-account access rejected with 403",
+    "text upload and embedding",
+    "duplicate upload detection",
+    "document and workspace deletion",
+    "session persistence"
+  ],
+  "cleanup": {
+    "testAccountsRemaining": 0,
+    "demoSessionsRemaining": 0
+  },
+  "limitations": [
+    "Account creation used the admin API. Signup confirmation and recovery email delivery were not tested.",
+    "The signed-in checks exercised HTTP APIs and the protected page. The interactive account UI was not fully walked through."
+  ]
+}

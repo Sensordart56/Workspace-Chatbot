@@ -1,49 +1,52 @@
+import 'server-only';
+import { createHash } from 'node:crypto';
+import { cookies } from 'next/headers';
+import { z } from 'zod';
 import { createServerComponentClient, getSupabaseAdmin } from './supabase';
-import { UnauthorizedError, ForbiddenError } from './errors';
+import { ForbiddenError, UnauthorizedError, UnavailableError, ValidationError } from './errors';
 
-/**
- * Get the authenticated user from the current request.
- * Uses supabase.auth.getUser() (server-side validation, not just local JWT decode).
- * Throws UnauthorizedError (401) if not authenticated.
- */
-export async function getAuthedUser(): Promise<{ id: string; email: string }> {
-  const supabase = await createServerComponentClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+export const DEMO_COOKIE = 'contextdesk_demo';
+export const uuidSchema = z.string().uuid();
+export type AuthedUser = { id: string; isDemo: boolean; demoSessionId?: string };
 
-  if (error || !user) {
-    throw new UnauthorizedError();
-  }
-
-  return { id: user.id, email: user.email ?? '' };
+export function hashToken(token: string) {
+  return createHash('sha256').update(token).digest('hex');
 }
 
-/**
- * Verify the authenticated user owns the given workspace.
- * Uses getSupabaseAdmin() (service-role) so RLS doesn't interfere with the check.
- *
- * Must be called at the top of every API route that accepts a workspaceId,
- * BEFORE any other logic. (AGENTS.md rule 11, ARCHITECTURE.md §1c)
- *
- * Throws ForbiddenError (403) if the user does not own the workspace.
- */
-export async function getAuthedWorkspace(
-  workspaceId: string,
-  userId: string
-): Promise<{ id: string; name: string }> {
-  const supabaseAdmin = getSupabaseAdmin();
-  const { data, error } = await supabaseAdmin
-    .from('workspaces')
-    .select('id, name')
-    .eq('id', workspaceId)
-    .eq('owner_id', userId)
-    .single();
-
-  if (error || !data) {
-    throw new ForbiddenError('Not your workspace');
+export async function getAuthedUser(): Promise<AuthedUser> {
+  const jar = await cookies();
+  const token = jar.get(DEMO_COOKIE)?.value;
+  if (token) {
+    if (!/^[a-f0-9]{64}$/.test(token)) throw new UnauthorizedError();
+    const { data, error } = await getSupabaseAdmin().from('demo_sessions')
+      .select('id, owner_id, expires_at').eq('token_hash', hashToken(token))
+      .gt('expires_at', new Date().toISOString()).maybeSingle();
+    if (error) throw new UnavailableError();
+    if (!data) throw new UnauthorizedError();
+    return { id: data.owner_id, isDemo: true, demoSessionId: data.id };
   }
+  const supabase = await createServerComponentClient();
+  let result;
+  try { result = await supabase.auth.getUser(); }
+  catch { throw new UnavailableError(); }
+  if (result.error || !result.data.user) {
+    if (result.error && (result.error.status ?? 0) >= 500) throw new UnavailableError();
+    throw new UnauthorizedError();
+  }
+  return { id: result.data.user.id, isDemo: false };
+}
 
-  return data;
+export async function getAuthedWorkspace(workspaceId: string, userId: string) {
+  if (!uuidSchema.safeParse(workspaceId).success) throw new ValidationError('Invalid workspace ID.');
+  const { data, error } = await getSupabaseAdmin().from('workspaces').select('id, name')
+    .eq('id', workspaceId).eq('owner_id', userId).maybeSingle();
+  if (error) throw new UnavailableError();
+  if (!data) throw new ForbiddenError();
+  return data as { id: string; name: string };
+}
+
+export async function provisionDefaultWorkspace(user: AuthedUser) {
+  if (user.isDemo) return;
+  const { error } = await getSupabaseAdmin().rpc('provision_default_workspace', { p_user_id: user.id });
+  if (error) throw new UnavailableError();
 }

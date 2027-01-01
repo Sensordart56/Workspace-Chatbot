@@ -16,6 +16,7 @@ export interface Document {
 }
 
 export interface Task {
+  completed_at?: string | null;
   id: string;
   workspace_id: string;
   title: string;
@@ -28,6 +29,7 @@ export interface Citation {
   document_id: string;
   filename: string;
   chunk_index: number;
+  excerpt?: string;
 }
 
 export interface ChatMessage {

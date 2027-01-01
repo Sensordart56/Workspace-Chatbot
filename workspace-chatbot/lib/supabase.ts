@@ -1,61 +1,26 @@
-import { createBrowserClient as createBrowserSupabaseClient } from '@supabase/ssr';
-import { createServerClient as createServerSupabaseClient } from '@supabase/ssr';
+import 'server-only';
+import { createServerClient } from '@supabase/ssr';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { cookies } from 'next/headers';
 
-/**
- * Validate environment variables, failing fast in production
- * and providing safe fallback values during build/development.
- */
-function validateEnv(key: string, val: string | undefined): string {
-  if (!val) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error(`Required production environment variable "${key}" is missing.`);
-    }
-    // Safe build-time/dev fallbacks
-    if (key.includes('URL')) {
-      return 'https://placeholder-url.supabase.co';
-    }
-    return 'placeholder-key';
-  }
-  return val;
+function required(name: string, value: string | undefined) {
+  if (!value) throw new Error('Missing server configuration: ' + name);
+  return value;
 }
 
-// ---------------------------------------------------------------------------
-// 1. Browser client — used in client components
-// ---------------------------------------------------------------------------
-export function createBrowserClient() {
-  const url = validateEnv('NEXT_PUBLIC_SUPABASE_URL', process.env.NEXT_PUBLIC_SUPABASE_URL);
-  const anonKey = validateEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-  return createBrowserSupabaseClient(url, anonKey);
-}
-
-// ---------------------------------------------------------------------------
-// 2. Server client — used in server components and API route handlers.
-//    Reads/writes auth cookies so the user's session is available server-side.
-// ---------------------------------------------------------------------------
 export async function createServerComponentClient() {
-  const url = validateEnv('NEXT_PUBLIC_SUPABASE_URL', process.env.NEXT_PUBLIC_SUPABASE_URL);
-  const anonKey = validateEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-
-  const { cookies: getCookies } = await import('next/headers');
-  const cookieStore = await getCookies();
-
-  return createServerSupabaseClient(
-    url,
-    anonKey,
+  const cookieStore = await cookies();
+  return createServerClient(
+    required('Supabase URL', process.env.NEXT_PUBLIC_SUPABASE_URL),
+    required('Supabase public key', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
     {
       cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
+        getAll: () => cookieStore.getAll(),
+        setAll(values) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
+            values.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
           } catch {
-            // setAll can fail in Server Components (read-only cookies).
-            // This is expected — the middleware handles session refresh.
+            // Server Components cannot write cookies. The proxy refreshes them.
           }
         },
       },
@@ -63,18 +28,14 @@ export async function createServerComponentClient() {
   );
 }
 
-// ---------------------------------------------------------------------------
-// 3. Admin client — service-role key, bypasses RLS.
-//    Server-side ONLY. Lazy instantiated to avoid build-time errors.
-// ---------------------------------------------------------------------------
-let adminClient: SupabaseClient | null = null;
-
+let admin: SupabaseClient | undefined;
 export function getSupabaseAdmin(): SupabaseClient {
-  if (!adminClient) {
-    const url = validateEnv('NEXT_PUBLIC_SUPABASE_URL', process.env.NEXT_PUBLIC_SUPABASE_URL);
-    const serviceKey = validateEnv('SUPABASE_SERVICE_ROLE_KEY', process.env.SUPABASE_SERVICE_ROLE_KEY);
-    adminClient = createClient(url, serviceKey);
+  if (!admin) {
+    admin = createClient(
+      required('Supabase URL', process.env.NEXT_PUBLIC_SUPABASE_URL),
+      required('Supabase service role key', process.env.SUPABASE_SERVICE_ROLE_KEY),
+      { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
+    );
   }
-  return adminClient;
+  return admin;
 }
-

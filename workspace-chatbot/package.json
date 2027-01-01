@@ -1,18 +1,28 @@
 {
-  "name": "workspace-chatbot",
+  "name": "contextdesk",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit --incremental false",
+    "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
+    "eval:offline": "node --experimental-strip-types scripts/evaluate.mjs",
+    "eval:live": "node scripts/evaluate-live.mjs",
+    "test:e2e": "node tests/browser/smoke.mjs",
+    "test:e2e:live": "node tests/browser/live-demo.mjs",
+    "test:e2e:sample": "node tests/browser/production-smoke.mjs",
+    "test:integration": "node --test tests/integration/http.test.mjs",
+    "test:auth:live": "node --env-file-if-exists=.env.local scripts/auth-smoke.mjs",
+    "scan:secrets": "node scripts/scan-secrets.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.10.0",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.110.0",
-    "next": "16.2.10",
+    "next": "16.5.3",
     "pdf-parse": "^1.1.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -25,7 +35,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "16.5.3",
+    "playwright": "1.66.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

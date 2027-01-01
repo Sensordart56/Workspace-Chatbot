@@ -1,0 +1,177 @@
+{
+  "date": "2027-01-01",
+  "environment": "Vercel preview with Gemini 3.5 Flash-Lite",
+  "method": "Six manually selected browser smoke cases using isolated fictional demo sessions. Latency includes browser interaction and response receipt. Manual review of source support and answer content.",
+  "datasetCasesExecutedByLiveRunner": 0,
+  "smokeCasesExecuted": 6,
+  "metrics": {
+    "expectedSourceTop5": {
+      "passed": 3,
+      "total": 3
+    },
+    "citationValidity": {
+      "passed": 6,
+      "total": 6
+    },
+    "manuallySupportedFactualCitations": {
+      "passed": 5,
+      "total": 5
+    },
+    "manualFactualAnswers": {
+      "passed": 3,
+      "total": 3
+    },
+    "appropriateAbstention": {
+      "passed": 1,
+      "total": 1
+    },
+    "toolSelection": {
+      "passed": 6,
+      "total": 6
+    },
+    "medianLatencyMs": 6869,
+    "p95LatencyMs": 12914,
+    "crossSessionAccessDenied": {
+      "passed": 1,
+      "total": 1
+    }
+  },
+  "cases": [
+    {
+      "label": "acme-direct",
+      "question": "How many annual leave days do Acme employees receive?",
+      "answer": "Acme employees receive 24 annual leave days per calendar year [1] [2].",
+      "citations": [
+        {
+          "filename": "Leave and Attendance Policy.txt",
+          "chunk_index": 0
+        },
+        {
+          "filename": "Employee Handbook.txt",
+          "chunk_index": 0
+        }
+      ],
+      "tools": [],
+      "latencyMs": 6869,
+      "retrieved": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Remote Work Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt"
+      ],
+      "status": 200
+    },
+    {
+      "label": "follow-up",
+      "question": "How far in advance must I request it?",
+      "answer": "You must submit planned leave in the People Portal at least five working days ahead [1].",
+      "citations": [
+        {
+          "filename": "Leave and Attendance Policy.txt",
+          "chunk_index": 0
+        }
+      ],
+      "tools": [],
+      "latencyMs": 7091,
+      "retrieved": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Remote Work Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Employee Onboarding Guide.txt"
+      ],
+      "status": 200
+    },
+    {
+      "label": "task",
+      "question": "Create a task to review the leave policy.",
+      "answer": "I have successfully created the task: **Review the leave policy**.",
+      "citations": [],
+      "tools": [
+        {
+          "name": "save_task",
+          "status": "success",
+          "simulated": false
+        }
+      ],
+      "latencyMs": 12914,
+      "retrieved": [
+        "Employee Onboarding Guide.txt",
+        "Employee Handbook.txt",
+        "Leave and Attendance Policy.txt",
+        "Remote Work Policy.txt",
+        "Expense Reimbursement Policy.txt"
+      ],
+      "status": 200
+    },
+    {
+      "label": "nova-direct",
+      "question": "How many annual leave days do Nova employees receive?",
+      "answer": "Nova employees receive 18 annual leave days per calendar year [1] [2].",
+      "citations": [
+        {
+          "filename": "Leave and Attendance Policy.txt",
+          "chunk_index": 0
+        },
+        {
+          "filename": "Employee Handbook.txt",
+          "chunk_index": 0
+        }
+      ],
+      "tools": [],
+      "latencyMs": 4875,
+      "retrieved": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Hybrid Work Policy.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt"
+      ],
+      "status": 200
+    },
+    {
+      "label": "missing-information",
+      "question": "What is the international relocation allowance?",
+      "answer": "I don't know based on this workspace's documents.",
+      "citations": [],
+      "tools": [],
+      "latencyMs": 5538,
+      "retrieved": [
+        "Hybrid Work Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Product Overview.txt",
+        "Expense Reimbursement Policy.txt"
+      ],
+      "status": 200
+    },
+    {
+      "label": "summary-preview",
+      "question": "Prepare a summary of the leave policy.",
+      "answer": "I have prepared a summary preview for the leave policy and sent it for your confirmation [1].",
+      "citations": [
+        {
+          "filename": "Leave and Attendance Policy.txt",
+          "chunk_index": 0
+        }
+      ],
+      "tools": [
+        {
+          "name": "send_channel_summary",
+          "status": "success",
+          "simulated": true
+        }
+      ],
+      "latencyMs": 10855,
+      "retrieved": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Hybrid Work Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt"
+      ],
+      "status": 200
+    }
+  ]
+}
