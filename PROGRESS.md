@@ -19,3 +19,13 @@ The preview browser passed five viewport checks, two-session isolation, citation
 The existing Vercel project and domain are retained. The production browser verified guest access, grounded answers, workspace switching, task creation, completion and deletion, a simulated summary, reset and exit. Three dataset questions and two action checks passed. No matching production warnings or errors appeared in the inspected 30-minute window. No demo sessions or demo accounts remained after cleanup.
 
 Supabase Site URL, redirect allowlist and email delivery still need verification in the dashboard. Email confirmation and password recovery delivery require a dedicated authorised email account. Signed-in upload, duplicate upload and workspace CRUD need an account-level walkthrough. No external Discord messages were sent during testing. Git handoff is recorded separately when the changes can be pushed.
+
+## Model decision
+
+The current deployment and code default use `gemini-3.5-flash-lite`. Google deprecated the requested `gemini-3.5-flash` alias and routes it to 3.6 Flash. A 3.6 Flash request returned 503 during testing, while the Lite model passed the live smoke tests. The user approved retaining the configurable Lite default. The embedding model remains `gemini-embedding-001` at 768 dimensions.
+
+## Session Log
+
+| Date | Changes | Open items and next step |
+| --- | --- | --- |
+| 2027-01-01 | Restored the verified ContextDesk checkpoint in a separate checkout. Preserved the original working tree, restored project instructions and added current architecture and release guides. Local unit tests, offline evaluation and secret scan passed. | Publish the branch when GitHub write access is available and verify signed-in workflows with an authorised test account. The user approved the Lite default. Local dependency installation could not complete in offline mode. |
