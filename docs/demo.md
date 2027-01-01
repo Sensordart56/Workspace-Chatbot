@@ -13,3 +13,14 @@ Open the [demo entry](https://workspace-chatbot.vercel.app/demo) and select **Tr
 7. Reset the demo or exit it.
 
 Live responses depend on the configured AI service. The walkthrough labels its fixed example as recorded. Guest sessions last one hour, have question and task limits, and cannot send external messages.
+
+## Screenshot sequence
+
+Screenshots use fictional data from the working application.
+
+- [Desktop landing](screenshots/landing-desktop.webp) and [mobile landing](screenshots/landing-mobile.webp)
+- [Workspace dashboard](screenshots/dashboard-empty.webp) and [grounded answer](screenshots/dashboard-answer.webp)
+- [Citation detail](screenshots/citation-detail.webp) and [workspace switch](screenshots/workspace-switch.webp)
+- [Completed task](screenshots/task-created.webp) and [guided walkthrough](screenshots/walkthrough.webp)
+
+For a recording, start at the landing page, follow steps 1–5 above, show the missing-information response, and finish on the guided walkthrough. Keep the browser free of personal tabs and use only the fictional demo data.

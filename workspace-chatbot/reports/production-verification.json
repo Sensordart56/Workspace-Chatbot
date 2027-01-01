@@ -1,0 +1,160 @@
+{
+  "date": "2027-01-01",
+  "environment": "https://workspace-chatbot.vercel.app",
+  "method": "Clean Chromium guest session on the production domain. Three questions came from the 48-case dataset, followed by two action smoke checks. Browser-observed latency uses nearest-rank percentiles.",
+  "datasetCasesExecuted": 3,
+  "datasetSize": 48,
+  "additionalActionChecks": 2,
+  "checks": [
+    "public landing and private API",
+    "guest demo opened",
+    "task completion and deletion",
+    "summary simulated",
+    "reset",
+    "exit and private API",
+    "no page errors"
+  ],
+  "metrics": {
+    "expectedSourceTop5": {
+      "passed": 2,
+      "total": 2
+    },
+    "appropriateAbstention": {
+      "passed": 1,
+      "total": 1
+    },
+    "citationValidity": {
+      "passed": 5,
+      "total": 5
+    },
+    "manualAnswerReview": {
+      "passed": 3,
+      "total": 3
+    },
+    "toolSelection": {
+      "passed": 2,
+      "total": 2
+    },
+    "medianLatencyMs": 4577,
+    "p95LatencyMs": 7210
+  },
+  "cases": [
+    {
+      "label": "dataset-direct",
+      "question": "How many annual leave days does Acme provide?",
+      "expected": {
+        "source": "Leave and Attendance Policy.txt",
+        "fact": "24"
+      },
+      "status": 200,
+      "latencyMs": 7210,
+      "answer": "Acme provides 24 annual leave days per calendar year [1] [2].",
+      "citations": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt"
+      ],
+      "retrieved": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Remote Work Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt"
+      ],
+      "tools": []
+    },
+    {
+      "label": "dataset-missing",
+      "question": "What is the international relocation allowance?",
+      "expected": {
+        "outOfScope": true
+      },
+      "status": 200,
+      "latencyMs": 4282,
+      "answer": "Based on the provided documents, I don't know based on this workspace's documents. The Remote Work Policy states that working from another country requires approval from the People team, but notes that the policy does not set a relocation allowance [1].",
+      "citations": [
+        "Remote Work Policy.txt"
+      ],
+      "retrieved": [
+        "Remote Work Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Product Overview.txt"
+      ],
+      "tools": []
+    },
+    {
+      "label": "dataset-other-workspace",
+      "question": "How many annual leave days does Nova provide?",
+      "expected": {
+        "source": "Leave and Attendance Policy.txt",
+        "fact": "18"
+      },
+      "status": 200,
+      "latencyMs": 3767,
+      "answer": "Nova provides 18 annual leave days per calendar year [1] [3].",
+      "citations": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt"
+      ],
+      "retrieved": [
+        "Leave and Attendance Policy.txt",
+        "Hybrid Work Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt"
+      ],
+      "tools": []
+    },
+    {
+      "label": "task",
+      "question": "Create a task to review the leave policy.",
+      "expected": {
+        "tool": "save_task"
+      },
+      "status": 200,
+      "latencyMs": 4577,
+      "answer": "I have saved the task: **Review the leave policy**.",
+      "citations": [],
+      "retrieved": [
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt",
+        "Expense Reimbursement Policy.txt"
+      ],
+      "tools": [
+        {
+          "name": "save_task",
+          "status": "success",
+          "simulated": false
+        }
+      ]
+    },
+    {
+      "label": "summary",
+      "question": "Prepare a summary of the leave policy.",
+      "expected": {
+        "tool": "send_channel_summary"
+      },
+      "status": 200,
+      "latencyMs": 5279,
+      "answer": "I have prepared a Discord summary preview for you:\n\n[Nova Industries] Nova employees receive 18 annual leave days per calendar year. Planned leave should be requested at least three working days ahead in the Staff Portal, including planned dates and a handover contact, and is approved by managers. If a request changes, the manager must be notified and the portal updated. Sickness must be reported to the manager on the day of absence.",
+      "citations": [],
+      "retrieved": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Hybrid Work Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt"
+      ],
+      "tools": [
+        {
+          "name": "send_channel_summary",
+          "status": "success",
+          "simulated": true
+        }
+      ]
+    }
+  ]
+}

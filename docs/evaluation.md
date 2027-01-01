@@ -20,7 +20,7 @@ After checking the provider’s quota and billing, set `CONTEXTDESK_URL` to the 
 
 The runner records retrieval hit status, cited sources, citation validity, fact substring checks, tool selection, possible abstention and response latency. Citation validity means each cited chunk was returned for the current request. Tool selection accuracy compares expected and actual successful tools. Median and p95 use the nearest-rank percentile of completed requests. Review factual correctness, citation support accuracy, isolation and refusals manually. Substrings cannot establish semantic correctness.
 
-No live evaluation results are claimed until the runner has completed on a configured deployment.
+The opt-in dataset runner has not been executed against the deployment. A separate [live browser smoke report](../workspace-chatbot/reports/live-smoke.json) records six manually selected cases from 1 January 2027. Three factual questions retrieved their expected source in the top five. All six citation references matched retrieved sources, and manual review found the five factual citations supported their claims. The missing-information case abstained. Both requested tools were selected correctly, and the other four cases selected no tools. A second guest could not access the first guest’s workspace. Median browser-observed latency was 6,869 ms and p95 was 12,914 ms using nearest rank. These small-sample checks do not establish general model quality. The earlier preview exposed a grouped-citation formatting issue that was fixed before this run.
 
 ## Release checks
 
@@ -37,3 +37,11 @@ No live evaluation results are claimed until the runner has completed on a confi
 ## Browser and HTTP checks
 
 Install the browser with `npx playwright install chromium`, start the application, and run `npm run test:e2e`. The public smoke test covers five viewport sizes. Set `E2E_LIVE_DEMO=existing-quota-approved` to include two isolated demo sessions and a real AI answer. Set `CONTEXTDESK_URL` and run `npm run test:integration` to check private API responses without creating an account.
+
+To run the full browser demo flow, set `CONTEXTDESK_URL` and `E2E_LIVE_DEMO=existing-quota-approved`, then run `npm run test:e2e:live`. It starts two disposable sessions and makes six live chat requests. Wait for the per-IP demo limit to reset if it has been reached.
+
+## Production sample
+
+The [production verification report](../workspace-chatbot/reports/production-verification.json) records three of the 48 dataset questions and two additional action checks on the production domain. The two answerable questions retrieved the expected source in the top five, and the missing-information question abstained. Five citation references matched retrieved sources. Both action selections succeeded, with the summary simulated. Median browser-observed latency was 4,577 ms and p95 was 7,210 ms across five requests. The remaining 45 dataset cases were not run live. The sample is too small for a general quality estimate.
+
+To repeat the production sample with one guest session, use `npm run test:e2e:sample` with the same environment variables. It writes `reports/production-smoke.json` for local review.

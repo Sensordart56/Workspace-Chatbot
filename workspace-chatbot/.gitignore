@@ -42,3 +42,6 @@ yarn-error.log*
 next-env.d.ts
 
 /reports/live-evaluation-*.json
+
+/reports/production-smoke.json
+/reports/live-browser-smoke*.json

@@ -12,6 +12,8 @@
     "eval:offline": "node --experimental-strip-types scripts/evaluate.mjs",
     "eval:live": "node scripts/evaluate-live.mjs",
     "test:e2e": "node tests/browser/smoke.mjs",
+    "test:e2e:live": "node tests/browser/live-demo.mjs",
+    "test:e2e:sample": "node tests/browser/production-smoke.mjs",
     "test:integration": "node --test tests/integration/http.test.mjs",
     "scan:secrets": "node scripts/scan-secrets.mjs"
   },

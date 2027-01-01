@@ -1,28 +1,14 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Brand } from '@/components/Brand';
 import DemoButton from '@/components/DemoButton';
 
 function ProductPreview() {
-  return <div className="product-preview" aria-label="Illustrative ContextDesk workspace preview">
-    <div className="preview-top"><span className="preview-dots"><i/><i/><i/></span><span>ContextDesk / Workspace</span><span className="preview-live">Preview</span></div>
-    <div className="preview-body">
-      <div className="preview-side"><div className="preview-label">WORKSPACES</div>
-        <div className="preview-selected"><span className="mini-square">A</span> Acme Technologies</div>
-        <div className="preview-other"><span className="mini-square muted">N</span> Nova Industries</div>
-        <div className="preview-label lower">DOCUMENTS</div>
-        <div className="preview-file">▤ &nbsp; Leave policy</div><div className="preview-file">▤ &nbsp; Remote work</div>
-        <div className="preview-file">▤ &nbsp; Expenses</div>
-      </div>
-      <div className="preview-chat"><div className="preview-heading">Workspace conversation</div>
-        <div className="preview-question">How many annual leave days am I entitled to?</div>
-        <div className="preview-answer"><span className="answer-label">CONTEXTDESK</span>
-          Acme employees receive <strong>24 annual leave days</strong> per calendar year. <span className="citation-pill">[1]</span>
-        </div>
-        <div className="preview-source">▤ &nbsp; Leave and Attendance Policy</div>
-        <div className="preview-input">Ask about your documents <span>↑</span></div>
-      </div>
-    </div>
-  </div>;
+  return <figure className="product-preview">
+    <Image src="/dashboard-preview.webp" width={1440} height={900} priority unoptimized
+      alt="ContextDesk workspace showing a fictional leave-policy answer and its cited sources"/>
+    <figcaption>Workspace example · fictional data</figcaption>
+  </figure>;
 }
 
 export default function Home() {

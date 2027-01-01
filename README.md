@@ -2,9 +2,11 @@
 
 ContextDesk is a multi-workspace AI knowledge assistant. It retrieves passages from a selected workspace, answers with inspectable citations and supports explicit, auditable actions.
 
+![ContextDesk dashboard with a cited fictional answer](docs/screenshots/dashboard-answer.webp)
+
 **Explore the product** — [Live application](https://workspace-chatbot.vercel.app) · [Try Demo](https://workspace-chatbot.vercel.app/demo) · [Guided walkthrough](https://workspace-chatbot.vercel.app/walkthrough)
 
-[Architecture](docs/architecture.md) · [Authentication](docs/authentication.md) · [Deployment](docs/deployment.md) · [Evaluation](docs/evaluation.md)
+[Screenshot sequence](docs/demo.md) · [Architecture](docs/architecture.md) · [Authentication](docs/authentication.md) · [Deployment](docs/deployment.md) · [Evaluation](docs/evaluation.md)
 
 ## What it does
 
@@ -60,7 +62,7 @@ npm run build
 npm run eval:offline
 ```
 
-The offline evaluation uses a deterministic lexical baseline over fictional documents. It does not establish the quality of the live vector search or model. The opt-in live evaluation makes real AI calls and requires an explicitly approved quota. Details and results are in [evaluation](docs/evaluation.md).
+The [preview smoke report](workspace-chatbot/reports/live-smoke.json) records six browser cases. The [production report](workspace-chatbot/reports/production-verification.json) records three dataset questions and two action checks. The offline evaluation uses a deterministic lexical baseline over fictional documents. It does not establish the quality of the live vector search or model. The opt-in live evaluation makes real AI calls and requires an explicitly approved quota. Details and results are in [evaluation](docs/evaluation.md).
 
 ## Security and privacy
 
