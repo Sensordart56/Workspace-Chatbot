@@ -1,110 +1,50 @@
-import {
-  GoogleGenAI,
-  type Content,
-  type GenerateContentResponse,
-  type FunctionDeclaration,
-} from '@google/genai';
+import 'server-only';
+import { GoogleGenAI, ThinkingLevel, type Content, type FunctionDeclaration } from '@google/genai';
+import { UnavailableError } from './errors';
+import { consumeAiRequest } from './limits';
 
-/**
- * Chat / tool-calling model wrapper (ARCHITECTURE.md §3, §9).
- *
- * Model string lives here and nowhere else, so a free-tier model change is a
- * one-line edit. `gemini-3.5-flash` supports function calling on the free tier.
- */
-
-const CHAT_MODEL = 'gemini-3.1-flash-lite';
-const REQUEST_TIMEOUT_MS = 25_000;
-
-let client: GoogleGenAI | null = null;
-
-function getClient(): GoogleGenAI {
-  if (!client) {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      if (process.env.NODE_ENV === 'production') {
-        throw new Error('Required production environment variable "GEMINI_API_KEY" is missing.');
-      }
-      return new GoogleGenAI({ apiKey: 'placeholder-api-key' });
-    }
-    client = new GoogleGenAI({ apiKey });
-  }
-  return client;
+export const CHAT_MODEL = process.env.GEMINI_CHAT_MODEL || 'gemini-3.5-flash-lite';
+let client: GoogleGenAI | undefined;
+export function geminiClient() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new UnavailableError('AI is not configured. The guided walkthrough is still available.');
+  return client ??= new GoogleGenAI({ apiKey });
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<T>((_, reject) =>
-      setTimeout(() => reject(new Error('Gemini request timed out')), ms)
-    ),
-  ]);
-}
-
-export interface GenerateOptions {
-  systemInstruction: string;
-  contents: Content[];
-  tools?: FunctionDeclaration[];
-}
-
-/**
- * Call Gemini once. Wrapped in a timeout and a single 429 retry, since free-tier
- * limits are easy to hit mid-demo (ARCHITECTURE.md §8). Returns the raw response
- * so callers can inspect both `.text` and `.functionCalls`.
- */
-export async function generate({
-  systemInstruction,
-  contents,
-  tools,
-}: GenerateOptions): Promise<GenerateContentResponse> {
-  const ai = getClient();
-
-  const call = () =>
-    withTimeout(
-      ai.models.generateContent({
-        model: CHAT_MODEL,
-        contents,
+export async function generate(options: {
+  systemInstruction: string; contents: Content[]; tools?: FunctionDeclaration[]; deadline?: number;
+}) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const remaining = Math.min(55000, (options.deadline ?? Date.now() + 55000) - Date.now());
+    if (remaining <= 0) throw new UnavailableError('The AI request timed out. Please try again.');
+    await consumeAiRequest();
+    try {
+      return await geminiClient().models.generateContent({
+        model: CHAT_MODEL, contents: options.contents,
         config: {
-          systemInstruction,
-          ...(tools && tools.length > 0
-            ? { tools: [{ functionDeclarations: tools }] }
-            : {}),
+          systemInstruction: options.systemInstruction,
+          abortSignal: AbortSignal.timeout(remaining),
+          maxOutputTokens: 2048,
+          ...(['gemini-3.6-flash', 'gemini-3.5-flash-lite'].includes(CHAT_MODEL) ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } } : {}),
+          ...(options.tools?.length ? { tools: [{ functionDeclarations: options.tools }] } : {}),
         },
-      }),
-      REQUEST_TIMEOUT_MS
-    );
-
-  try {
-    return await call();
-  } catch (err) {
-    if (isRateLimit(err)) {
-      await sleep(1500);
-      return await call();
+      });
+    } catch (error) {
+      const rawStatus = (error as { status?: number; code?: number })?.status ?? (error as { code?: number })?.code;
+      const status = typeof rawStatus === 'number' && rawStatus >= 400 && rawStatus <= 599 ? rawStatus : undefined;
+      const kind = error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name) ? 'timeout' : 'provider';
+      console.warn('ai_request_failed', { operation: 'generate', status: typeof status === 'number' ? status : null, kind });
+      if (status === 429 && attempt === 0) {
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        continue;
+      }
+      const message = status === 429 ? 'The AI quota has been reached. Try again later or view the guided walkthrough.'
+        : status === 404 ? 'The configured AI model is unavailable. View the guided walkthrough or try again later.'
+        : status === 401 || status === 403 ? 'The AI service could not authenticate. View the guided walkthrough or try again later.'
+        : kind === 'timeout' ? 'The AI service timed out. Please try again.'
+        : 'The AI service is temporarily unavailable. Please try again later.';
+      throw new UnavailableError(message);
     }
-    throw err;
   }
-}
-
-function isRateLimit(err: unknown): boolean {
-  if (typeof err === 'object' && err !== null) {
-    const anyErr = err as Record<string, unknown>;
-    const status = anyErr.status;
-    const code = anyErr.code;
-    if (
-      status === 429 ||
-      code === 429 ||
-      status === '429' ||
-      code === '429' ||
-      status === 'TOO_MANY_REQUESTS' ||
-      code === 'TOO_MANY_REQUESTS' ||
-      status === 'RESOURCE_EXHAUSTED' ||
-      code === 'RESOURCE_EXHAUSTED'
-    ) {
-      return true;
-    }
-    const msg = String(anyErr.message ?? '');
-    return msg.includes('429') || /RESOURCE_EXHAUSTED|rate limit/i.test(msg);
-  }
-  return false;
+  throw new UnavailableError();
 }

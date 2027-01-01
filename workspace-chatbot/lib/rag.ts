@@ -60,7 +60,8 @@ export async function retrieve(
   const { data: docs } = await admin
     .from('documents')
     .select('id, filename')
-    .in('id', docIds);
+    .in('id', docIds)
+    .eq('workspace_id', workspaceId);
   const filenameById = new Map((docs ?? []).map((d) => [d.id as string, d.filename as string]));
 
   return rows
@@ -112,6 +113,7 @@ export function extractCitations(
       document_id: chunk.document_id,
       filename: chunk.filename,
       chunk_index: chunk.chunk_index,
+      excerpt: chunk.content.slice(0, 700),
     });
   }
   return citations;

@@ -1,90 +1,52 @@
-import { getSupabaseAdmin } from '@/lib/supabase';
-import { sha256Hex } from '@/lib/hash';
-import { chunkText } from '@/lib/chunking';
-import { embedDocument } from '@/lib/embeddings';
-import { ValidationError } from '@/lib/errors';
-import type { Document } from '@/types';
+import 'server-only';
+import { getSupabaseAdmin } from './supabase';
+import { sha256Hex } from './hash';
+import { chunkText } from './chunking';
+import { embedDocument } from './embeddings';
+import { ValidationError, UnavailableError } from './errors';
 
 export const ALLOWED_EXTENSIONS = ['txt', 'md', 'pdf'];
-
-export interface IngestResult {
-  document: Document;
-  duplicate: boolean;
-  chunkCount: number;
-}
-
-export async function ingestDocument(params: {
-  workspaceId: string;
-  filename: string;
-  bytes: Buffer;
-  ext: string;
-}): Promise<IngestResult> {
-  const { workspaceId, filename, bytes, ext } = params;
-
-  if (!ALLOWED_EXTENSIONS.includes(ext)) {
-    throw new ValidationError(
-      `Unsupported file type ".${ext}". Allowed: ${ALLOWED_EXTENSIONS.join(', ')}`
-    );
-  }
-
-  const contentHash = sha256Hex(bytes);
+export async function ingestDocument(input: {
+  workspaceId: string; filename: string; bytes: Buffer; ext: string;
+}) {
+  const { workspaceId, filename, bytes, ext } = input;
+  if (!ALLOWED_EXTENSIONS.includes(ext)) throw new ValidationError('Use a PDF, TXT or Markdown file.');
+  if (!bytes.length || bytes.length > 5 * 1024 * 1024) throw new ValidationError('Files must be between 1 byte and 5 MB.');
+  if (ext === 'pdf' && bytes.subarray(0, 5).toString() !== '%PDF-') throw new ValidationError('The file is not a valid PDF.');
+  if (ext !== 'pdf' && bytes.includes(0)) throw new ValidationError('The file must contain text.');
   const admin = getSupabaseAdmin();
-
-  // 1. Idempotency Check
-  const { data: existing } = await admin
-    .from('documents')
-    .select('id, workspace_id, filename, content_hash, uploaded_at')
-    .eq('workspace_id', workspaceId)
-    .eq('content_hash', contentHash)
-    .maybeSingle();
-
-  if (existing) {
-    return { document: existing as Document, duplicate: true, chunkCount: 0 };
-  }
-
-  // 2. Text Extraction
-  const text = await extractText(bytes, ext);
-  const chunks = chunkText(text);
-  if (chunks.length === 0) {
-    throw new ValidationError('No extractable text found in the document');
-  }
-
-  // 3. Document Insertion
-  const { data: doc, error: docError } = await admin
-    .from('documents')
-    .insert({ workspace_id: workspaceId, filename, content_hash: contentHash })
-    .select('id, workspace_id, filename, content_hash, uploaded_at')
-    .single();
-  if (docError) throw docError;
-
-  // 4. Chunk Ingestion with Rollback deletion on failure (Constraint 4)
+  const hash = sha256Hex(bytes);
+  const existing = await admin.from('documents').select('*').eq('workspace_id', workspaceId).eq('content_hash', hash).maybeSingle();
+  if (existing.error) throw new UnavailableError();
+  if (existing.data) return { document: existing.data, duplicate: true, chunkCount: 0 };
+  let text: string;
   try {
-    const embeddings = await embedDocument(chunks);
-    const rows = chunks.map((content, i) => ({
-      workspace_id: workspaceId,
-      document_id: doc.id,
-      chunk_index: i,
-      content,
-      embedding: JSON.stringify(embeddings[i]), // pgvector bracketed-string format
-    }));
-    const { error: chunkError } = await admin.from('chunks').insert(rows);
-    if (chunkError) throw chunkError;
-  } catch (ingestError) {
-    // Delete the document row to clean up and roll back from partial ingestion states
-    await admin.from('documents').delete().eq('id', doc.id);
-    throw ingestError;
+    if (ext === 'pdf') {
+      const { default: parsePdf } = await import('pdf-parse');
+      text = (await parsePdf(bytes)).text ?? '';
+    } else text = bytes.toString('utf8');
+  } catch { throw new ValidationError('This file could not be read. Try a text-based PDF or a text file.'); }
+  const chunks = chunkText(text);
+  if (!chunks.length) throw new ValidationError('No text was found. Scanned PDFs require OCR before upload.');
+  if (chunks.length > 40) throw new ValidationError('This document exceeds the 40-chunk limit. Split it into smaller files.');
+  const { data: document, error } = await admin.from('documents').insert({
+    workspace_id: workspaceId, filename, content_hash: hash,
+  }).select('*').single();
+  if (error?.code === '23505') {
+    const duplicate = await admin.from('documents').select('*').eq('workspace_id', workspaceId).eq('content_hash', hash).single();
+    if (duplicate.data) return { document: duplicate.data, duplicate: true, chunkCount: 0 };
   }
-
-  return { document: doc as Document, duplicate: false, chunkCount: chunks.length };
-}
-
-/** Extract plain text from supported file types. */
-export async function extractText(bytes: Buffer, ext: string): Promise<string> {
-  if (ext === 'pdf') {
-    const pdfParser = await import('pdf-parse');
-    const parse = pdfParser.default || pdfParser;
-    const data = await parse(bytes);
-    return data.text ?? '';
+  if (error || !document) throw new UnavailableError();
+  try {
+    const vectors = await embedDocument(chunks);
+    const { error: chunkError } = await admin.from('chunks').insert(chunks.map((content, i) => ({
+      workspace_id: workspaceId, document_id: document.id, chunk_index: i, content,
+      embedding: JSON.stringify(vectors[i]),
+    })));
+    if (chunkError) throw new UnavailableError();
+    return { document, duplicate: false, chunkCount: chunks.length };
+  } catch (error) {
+    await admin.from('documents').delete().eq('id', document.id).eq('workspace_id', workspaceId);
+    throw error;
   }
-  return bytes.toString('utf-8');
 }

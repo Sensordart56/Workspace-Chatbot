@@ -1,64 +1,24 @@
-import { NextRequest } from 'next/server';
-import { getAuthedUser, getAuthedWorkspace } from '@/lib/auth';
-import { errorResponse, ValidationError } from '@/lib/errors';
+import { getAuthedUser, getAuthedWorkspace, uuidSchema } from '@/lib/auth';
+import { errorResponse, ForbiddenError, ValidationError } from '@/lib/errors';
 import { ingestDocument, ALLOWED_EXTENSIONS } from '@/lib/ingest';
-
-// PDF parsing + embedding need the Node.js runtime (not Edge).
+import { consumeAccountUsage } from '@/lib/limits';
 export const runtime = 'nodejs';
-export const maxDuration = 60;
-
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-
-/**
- * POST /api/upload — ingest a document into the active workspace.
- * multipart/form-data: { workspaceId: string, file: File }
- *
- * Idempotent: re-uploading identical bytes into the same workspace is a no-op.
- * Verifies active workspace ownership first.
- */
-export async function POST(request: NextRequest) {
+export const maxDuration = 120;
+export async function POST(request: Request) {
   try {
     const user = await getAuthedUser();
-
-    const form = await request.formData();
-    const workspaceId = form.get('workspaceId');
-    const file = form.get('file');
-
-    if (typeof workspaceId !== 'string' || !workspaceId) {
-      throw new ValidationError('workspaceId is required');
-    }
-
-    // Constraint 5: call getAuthedWorkspace() before any ingestion logic
+    if (user.isDemo) throw new ForbiddenError('Uploads are disabled in demo mode.');
+    const form = await request.formData().catch(() => null);
+    const workspaceId = form?.get('workspaceId');
+    if (!uuidSchema.safeParse(workspaceId).success || typeof workspaceId !== 'string') throw new ValidationError('Invalid workspace.');
     await getAuthedWorkspace(workspaceId, user.id);
-
-    if (!(file instanceof File)) {
-      throw new ValidationError('file is required');
-    }
-
-    const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-    if (!ALLOWED_EXTENSIONS.includes(ext)) {
-      throw new ValidationError(
-        `Unsupported file type ".${ext}". Allowed: ${ALLOWED_EXTENSIONS.join(', ')}`
-      );
-    }
-
-    const bytes = Buffer.from(await file.arrayBuffer());
-    if (bytes.byteLength === 0) {
-      throw new ValidationError('File is empty');
-    }
-    if (bytes.byteLength > MAX_BYTES) {
-      throw new ValidationError('File exceeds 5 MB limit');
-    }
-
-    const result = await ingestDocument({
-      workspaceId,
-      filename: file.name,
-      bytes,
-      ext,
-    });
-
+    const file = form?.get('file');
+    if (!(file instanceof File) || file.size < 1 || file.size > 5 * 1024 * 1024) throw new ValidationError('Choose a file under 5 MB.');
+    const filename = file.name.replace(/[\u0000-\u001f/\\]/g, '_').slice(0, 180);
+    const ext = filename.split('.').pop()?.toLowerCase() ?? '';
+    if (!ALLOWED_EXTENSIONS.includes(ext)) throw new ValidationError('Choose a PDF, TXT or Markdown file.');
+    await consumeAccountUsage(user.id, 'upload');
+    const result = await ingestDocument({ workspaceId, filename, bytes: Buffer.from(await file.arrayBuffer()), ext });
     return Response.json(result, { status: result.duplicate ? 200 : 201 });
-  } catch (error) {
-    return errorResponse(error);
-  }
+  } catch (error) { return errorResponse(error); }
 }

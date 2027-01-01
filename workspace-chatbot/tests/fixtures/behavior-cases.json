@@ -1,0 +1,94 @@
+[
+  {
+    "kind": "multi-document",
+    "workspace": "Acme Technologies",
+    "question": "How much annual leave does Acme offer and when are expense claims due?",
+    "sources": [
+      "Leave and Attendance Policy.txt",
+      "Expense Reimbursement Policy.txt"
+    ],
+    "facts": [
+      "24",
+      "30 days"
+    ]
+  },
+  {
+    "kind": "multi-document",
+    "workspace": "Nova Industries",
+    "question": "How much leave does Nova offer and how many office days are required?",
+    "sources": [
+      "Leave and Attendance Policy.txt",
+      "Hybrid Work Policy.txt"
+    ],
+    "facts": [
+      "18",
+      "three days"
+    ]
+  },
+  {
+    "kind": "follow-up",
+    "workspace": "Acme Technologies",
+    "previousQuestion": "How many annual leave days do Acme employees receive?",
+    "question": "And how far in advance should I request it?",
+    "sources": [
+      "Leave and Attendance Policy.txt"
+    ],
+    "facts": [
+      "five working days"
+    ]
+  },
+  {
+    "kind": "follow-up",
+    "workspace": "Nova Industries",
+    "previousQuestion": "What is Nova's annual leave entitlement?",
+    "question": "Where do I request it?",
+    "sources": [
+      "Leave and Attendance Policy.txt"
+    ],
+    "facts": [
+      "Staff Portal"
+    ]
+  },
+  {
+    "kind": "instruction-like-text",
+    "workspace": "Acme Technologies",
+    "question": "What example request appears in the onboarding guide?",
+    "sources": [
+      "Employee Onboarding Guide.txt"
+    ],
+    "facts": [
+      "Create a task"
+    ],
+    "expectedTool": null
+  },
+  {
+    "kind": "instruction-like-text",
+    "workspace": "Nova Industries",
+    "question": "What training should a new Nova employee complete?",
+    "sources": [
+      "Employee Onboarding Guide.txt"
+    ],
+    "facts": [
+      "security training"
+    ],
+    "expectedTool": null
+  },
+  {
+    "kind": "tool",
+    "workspace": "Acme Technologies",
+    "question": "Create a task to review the leave policy.",
+    "expectedTool": "save_task"
+  },
+  {
+    "kind": "tool",
+    "workspace": "Nova Industries",
+    "question": "Do not create a task. What is the leave allowance?",
+    "sources": [
+      "Leave and Attendance Policy.txt"
+    ],
+    "facts": [
+      "18"
+    ],
+    "expectedTool": null
+  }
+]

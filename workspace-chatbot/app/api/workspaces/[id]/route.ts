@@ -1,74 +1,30 @@
-import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { getAuthedUser, getAuthedWorkspace } from '@/lib/auth';
-import { createServerComponentClient } from '@/lib/supabase';
-import { errorResponse, ValidationError } from '@/lib/errors';
+import { getSupabaseAdmin } from '@/lib/supabase';
+import { errorResponse, ForbiddenError, UnavailableError, ValidationError } from '@/lib/errors';
+type Context = { params: Promise<{ id: string }> };
+const schema = z.object({ name: z.string().trim().min(1).max(100) }).strict();
 
-const renameWorkspaceSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100, 'Name too long'),
-});
-
-type RouteParams = { params: Promise<{ id: string }> };
-
-/**
- * PATCH /api/workspaces/[id] — Rename a workspace.
- * Body: { name: string }
- * Ownership check: getAuthedWorkspace() called before any mutation.
- */
-export async function PATCH(request: NextRequest, { params }: RouteParams) {
+export async function PATCH(request: Request, { params }: Context) {
   try {
-    const user = await getAuthedUser();
-    const { id } = await params;
-
-    // AGENTS.md rule 11: verify ownership before any logic
+    const user = await getAuthedUser(); const { id } = await params;
     await getAuthedWorkspace(id, user.id);
-
-    const body = await request.json();
-    const parsed = renameWorkspaceSchema.safeParse(body);
-    if (!parsed.success) {
-      throw new ValidationError(parsed.error.issues[0].message);
-    }
-
-    const supabase = await createServerComponentClient();
-
-    const { data, error } = await supabase
-      .from('workspaces')
-      .update({ name: parsed.data.name })
-      .eq('id', id)
-      .select('id, name, owner_id, created_at')
-      .single();
-
-    if (error) throw error;
-
+    if (user.isDemo) throw new ForbiddenError('Workspace changes are disabled in demo mode.');
+    const parsed = schema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) throw new ValidationError('Use a workspace name of 1–100 characters.');
+    const { data, error } = await getSupabaseAdmin().from('workspaces').update({ name: parsed.data.name })
+      .eq('id', id).eq('owner_id', user.id).select('id, name, owner_id, created_at').single();
+    if (error) throw new UnavailableError();
     return Response.json({ workspace: data });
-  } catch (error) {
-    return errorResponse(error);
-  }
+  } catch (error) { return errorResponse(error); }
 }
-
-/**
- * DELETE /api/workspaces/[id] — Delete a workspace (cascades to all child data).
- * Ownership check: getAuthedWorkspace() called before deletion.
- */
-export async function DELETE(_request: NextRequest, { params }: RouteParams) {
+export async function DELETE(_request: Request, { params }: Context) {
   try {
-    const user = await getAuthedUser();
-    const { id } = await params;
-
-    // AGENTS.md rule 11: verify ownership before any logic
+    const user = await getAuthedUser(); const { id } = await params;
     await getAuthedWorkspace(id, user.id);
-
-    const supabase = await createServerComponentClient();
-
-    const { error } = await supabase
-      .from('workspaces')
-      .delete()
-      .eq('id', id);
-
-    if (error) throw error;
-
-    return Response.json({ success: true });
-  } catch (error) {
-    return errorResponse(error);
-  }
+    if (user.isDemo) throw new ForbiddenError('Workspace changes are disabled in demo mode.');
+    const { error } = await getSupabaseAdmin().from('workspaces').delete().eq('id', id).eq('owner_id', user.id);
+    if (error) throw new UnavailableError();
+    return Response.json({ ok: true });
+  } catch (error) { return errorResponse(error); }
 }

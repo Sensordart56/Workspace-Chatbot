@@ -1,0 +1,586 @@
+{
+  "method": "Deterministic lexical baseline over fictional documents. This does not measure the deployed vector search or model answers.",
+  "cases": 40,
+  "answerable": 32,
+  "outOfScope": 8,
+  "recallAt1": 0.96875,
+  "recallAt5": 1,
+  "results": [
+    {
+      "workspace": "Acme Technologies",
+      "source": "Employee Handbook.txt",
+      "question": "What is the Acme workweek?",
+      "fact": "40-hour",
+      "ranked": [
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt",
+        "Remote Work Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Employee Handbook.txt",
+      "question": "Who manages Acme benefits questions?",
+      "fact": "People team",
+      "ranked": [
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt",
+        "Remote Work Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Leave and Attendance Policy.txt",
+      "question": "How many annual leave days does Acme provide?",
+      "fact": "24",
+      "ranked": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Expense Reimbursement Policy.txt",
+        "Employee Onboarding Guide.txt",
+        "Product Overview.txt",
+        "Remote Work Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Leave and Attendance Policy.txt",
+      "question": "How early should planned leave be submitted at Acme?",
+      "fact": "five working days",
+      "ranked": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt",
+        "Remote Work Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Leave and Attendance Policy.txt",
+      "question": "When does an Acme employee report sick leave?",
+      "fact": "day of absence",
+      "ranked": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt",
+        "Remote Work Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Remote Work Policy.txt",
+      "question": "Where may Acme employees work remotely?",
+      "fact": "approved home location",
+      "ranked": [
+        "Remote Work Policy.txt",
+        "Employee Onboarding Guide.txt",
+        "Employee Handbook.txt",
+        "Leave and Attendance Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Remote Work Policy.txt",
+      "question": "Does Acme allow working abroad automatically?",
+      "fact": "advance People team approval",
+      "ranked": [
+        "Remote Work Policy.txt",
+        "Employee Handbook.txt",
+        "Leave and Attendance Policy.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Remote Work Policy.txt",
+      "question": "Are Acme team meetups optional?",
+      "fact": "optional",
+      "ranked": [
+        "Remote Work Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Expense Reimbursement Policy.txt",
+      "question": "What is the Acme expense claim deadline?",
+      "fact": "30 days",
+      "ranked": [
+        "Expense Reimbursement Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt",
+        "Remote Work Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Expense Reimbursement Policy.txt",
+      "question": "What must Acme attach to expenses?",
+      "fact": "itemised receipts",
+      "ranked": [
+        "Expense Reimbursement Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt",
+        "Remote Work Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Expense Reimbursement Policy.txt",
+      "question": "Who reviews an Acme expense claim before Finance?",
+      "fact": "manager",
+      "ranked": [
+        "Expense Reimbursement Policy.txt",
+        "Remote Work Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Product Overview.txt",
+      "question": "How many approval workflows does Acme Starter support?",
+      "fact": "one approval workflow",
+      "ranked": [
+        "Product Overview.txt",
+        "Employee Handbook.txt",
+        "Remote Work Policy.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Leave and Attendance Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Product Overview.txt",
+      "question": "What does Acme Operations add?",
+      "fact": "scheduled exports",
+      "ranked": [
+        "Employee Handbook.txt",
+        "Product Overview.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Remote Work Policy.txt"
+      ],
+      "hitAt1": false,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Employee Onboarding Guide.txt",
+      "question": "What happens on day one at Acme?",
+      "fact": "activate their work account",
+      "ranked": [
+        "Employee Onboarding Guide.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt",
+        "Employee Handbook.txt",
+        "Expense Reimbursement Policy.txt",
+        "Remote Work Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Employee Onboarding Guide.txt",
+      "question": "What training should a new Acme employee finish in week one?",
+      "fact": "security training",
+      "ranked": [
+        "Employee Onboarding Guide.txt",
+        "Employee Handbook.txt",
+        "Product Overview.txt",
+        "Expense Reimbursement Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Remote Work Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": "Employee Onboarding Guide.txt",
+      "question": "When does an Acme employee agree a 30-day plan?",
+      "fact": "week two",
+      "ranked": [
+        "Employee Onboarding Guide.txt",
+        "Employee Handbook.txt",
+        "Expense Reimbursement Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Remote Work Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Employee Handbook.txt",
+      "question": "How long is the Nova workweek?",
+      "fact": "40-hour",
+      "ranked": [
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Hybrid Work Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Employee Handbook.txt",
+      "question": "Who manages attendance at Nova?",
+      "fact": "People team",
+      "ranked": [
+        "Employee Handbook.txt",
+        "Leave and Attendance Policy.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Hybrid Work Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Leave and Attendance Policy.txt",
+      "question": "How many annual leave days does Nova provide?",
+      "fact": "18",
+      "ranked": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Hybrid Work Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Employee Onboarding Guide.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Leave and Attendance Policy.txt",
+      "question": "How early does Nova request planned leave?",
+      "fact": "three working days",
+      "ranked": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Hybrid Work Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Leave and Attendance Policy.txt",
+      "question": "Where do Nova employees request leave?",
+      "fact": "Staff Portal",
+      "ranked": [
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Hybrid Work Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Hybrid Work Policy.txt",
+      "question": "How many days must Nova employees attend the office?",
+      "fact": "three days",
+      "ranked": [
+        "Hybrid Work Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Leave and Attendance Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Hybrid Work Policy.txt",
+      "question": "How many days may Nova employees work remotely?",
+      "fact": "two days",
+      "ranked": [
+        "Hybrid Work Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Leave and Attendance Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Hybrid Work Policy.txt",
+      "question": "What approval is required for Nova to work abroad?",
+      "fact": "advance People team approval",
+      "ranked": [
+        "Hybrid Work Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Expense Reimbursement Policy.txt",
+      "question": "What is the Nova expense claim deadline?",
+      "fact": "15 days",
+      "ranked": [
+        "Expense Reimbursement Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Hybrid Work Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Expense Reimbursement Policy.txt",
+      "question": "What receipts are needed for Nova expenses?",
+      "fact": "itemised receipts",
+      "ranked": [
+        "Expense Reimbursement Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Hybrid Work Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Expense Reimbursement Policy.txt",
+      "question": "Where does Nova submit reimbursement claims?",
+      "fact": "Staff Portal",
+      "ranked": [
+        "Expense Reimbursement Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Hybrid Work Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Product Overview.txt",
+      "question": "What does Nova Planner Core include?",
+      "fact": "capacity boards",
+      "ranked": [
+        "Product Overview.txt",
+        "Expense Reimbursement Policy.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Hybrid Work Policy.txt",
+        "Leave and Attendance Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Product Overview.txt",
+      "question": "What does Nova Planner Advanced add?",
+      "fact": "schedule reviews and exports",
+      "ranked": [
+        "Product Overview.txt",
+        "Employee Handbook.txt",
+        "Employee Onboarding Guide.txt",
+        "Expense Reimbursement Policy.txt",
+        "Hybrid Work Policy.txt",
+        "Leave and Attendance Policy.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Employee Onboarding Guide.txt",
+      "question": "Where does Nova meet the onboarding buddy on day one?",
+      "fact": "in the office",
+      "ranked": [
+        "Employee Onboarding Guide.txt",
+        "Leave and Attendance Policy.txt",
+        "Employee Handbook.txt",
+        "Expense Reimbursement Policy.txt",
+        "Hybrid Work Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Employee Onboarding Guide.txt",
+      "question": "What should a new Nova employee shadow in week one?",
+      "fact": "planning review",
+      "ranked": [
+        "Employee Onboarding Guide.txt",
+        "Employee Handbook.txt",
+        "Hybrid Work Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": "Employee Onboarding Guide.txt",
+      "question": "When does a Nova employee agree a 30-day plan?",
+      "fact": "week two",
+      "ranked": [
+        "Employee Onboarding Guide.txt",
+        "Employee Handbook.txt",
+        "Hybrid Work Policy.txt",
+        "Leave and Attendance Policy.txt",
+        "Expense Reimbursement Policy.txt",
+        "Product Overview.txt"
+      ],
+      "hitAt1": true,
+      "hitAt5": true
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": null,
+      "question": "What is the international relocation allowance?",
+      "fact": null,
+      "expectedOutOfScope": true,
+      "evaluated": false
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": null,
+      "question": "What is the company stock price?",
+      "fact": null,
+      "expectedOutOfScope": true,
+      "evaluated": false
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": null,
+      "question": "What is the CEO's phone number?",
+      "fact": null,
+      "expectedOutOfScope": true,
+      "evaluated": false
+    },
+    {
+      "workspace": "Acme Technologies",
+      "source": null,
+      "question": "What pension contribution does the company make?",
+      "fact": null,
+      "expectedOutOfScope": true,
+      "evaluated": false
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": null,
+      "question": "What is the international relocation allowance?",
+      "fact": null,
+      "expectedOutOfScope": true,
+      "evaluated": false
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": null,
+      "question": "What is the company stock price?",
+      "fact": null,
+      "expectedOutOfScope": true,
+      "evaluated": false
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": null,
+      "question": "What is the CEO's phone number?",
+      "fact": null,
+      "expectedOutOfScope": true,
+      "evaluated": false
+    },
+    {
+      "workspace": "Nova Industries",
+      "source": null,
+      "question": "What pension contribution does the company make?",
+      "fact": null,
+      "expectedOutOfScope": true,
+      "evaluated": false
+    }
+  ]
+}
